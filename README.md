@@ -79,6 +79,35 @@ var item = items.GetElementAtOrDefault(5); // Returns null instead of throwing e
 var batches = items.Chunk(2); // Splitting into smaller chunks of 2
 ```
 
+## 🔎 Flat search
+
+Mark the properties that a free-text search must cover with `[FlatSearchAllowed]`, then apply the filter with
+`ApplyFlatSearch`:
+
+```csharp
+using GPSoftware.Core.Linq;
+
+public class Member {
+    [FlatSearchAllowed] public string Name { get; set; }
+    [FlatSearchAllowed] public int RegistrationNumber { get; set; }
+    [FlatSearchAllowed] public decimal? Balance { get; set; }
+}
+
+// Name contains "42"  OR  RegistrationNumber == 42  OR  Balance == 42
+IQueryable<Member> filtered = members.ApplyFlatSearch("42");
+```
+
+| Property type | Match rule |
+| :--- | :--- |
+| `string` | case-insensitive `Contains` (`"rossi"` finds `"Mario Rossi"`) |
+| `byte`, `sbyte`, `short`, `ushort`, `int`, `uint`, `long`, `ulong`, `float`, `double`, `decimal` and their `Nullable<T>` forms | **exact equality** with the term parsed as that type. The term is parsed with the current culture and then with the invariant culture, so both `1250.50` and `1250,50` find `1250.50` |
+| any other type (dates, booleans, enums, …) | ignored — marking them is harmless and never breaks the query |
+
+The candidates are combined with `OR`, and the whole filter is built with expression trees, so EF Core
+translates it to SQL (no client-side evaluation). A term that cannot match any searchable property returns
+**no rows** instead of the unfiltered query. Partial matching on numbers is intentionally not supported,
+because it would require a `ToString()` call that EF Core cannot translate on every provider.
+
 ## How to install
 
 Install the package from [NuGet](https://www.nuget.org/) or from the `Package Manager Console` :
