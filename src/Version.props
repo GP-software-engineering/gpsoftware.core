@@ -1,9 +1,15 @@
 <Project>
 	<PropertyGroup>
-		<VersionPrefix>3.6.0</VersionPrefix>
+		<VersionPrefix>3.6.1</VersionPrefix>
 		<PackageReleaseNotes>
-			- Fixed and improved validation logic for various national identification codes
-            - Fixed and imporved the Smtp testing functionality.
+			- `FlatSearchAllowedAttribute` now supports numeric properties (byte, sbyte, short, ushort, int,
+              uint, long, ulong, float, double, decimal and their nullable forms) with exact-equality matching,
+              parsed with both the current and the invariant culture.
+            - Fixed `ApplyFlatSearch` throwing `ArgumentException: Argument types do not match` when the
+              attributed property was a non-nullable value type (the null check was built with the property
+              type instead of `string`). Unsupported types are now ignored instead of breaking the query.
+            - A search term that cannot match any searchable property now returns no rows instead of the
+              unfiltered query.
 		</PackageReleaseNotes>
 		<Authors>Gianpiero Caretti</Authors>
 		<Company>GP software engineering</Company>

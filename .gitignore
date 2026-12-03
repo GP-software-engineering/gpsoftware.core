@@ -72,3 +72,5 @@ Desktop.ini
 !.editorconfig
 !README.md
 !DeploymentGuide.md
+# Local NuGet packages produced by 'dotnet pack -o artifacts/packages'
+artifacts/
