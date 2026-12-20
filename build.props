@@ -1,0 +1,17 @@
+<Project>
+    <PropertyGroup>
+        <VersionPrefix>3.7.0</VersionPrefix>
+        <PackageReleaseNotes>
+            - `Currency.FormatAmount` now applies both the currency symbol and the currency's decimal digits (0 for JPY/KRW, 2 for EUR/USD, 3 for BHD/KWD/OMR/TND, 4 for CLF/UYW), so every ISO 4217 currency is formatted correctly. Previously only the symbol was applied while the decimal digits came from the current culture.
+            - Added `FormatAmount` overloads accepting a `CultureInfo` or a `NumberFormatInfo`, plus numeric overloads for `int`, `long` and `float` (alongside `double`), for deterministic, culture-independent formatting.
+            - Added `Currency.GetDecimalDigits(currencyCode)` (culture-data lookup with an ISO 4217 fallback, cached) and `Currency.CreateCurrencyNumberFormat(currencyCode, culture)` (cloned `NumberFormatInfo` with symbol and decimal digits applied).
+            - Added `Currency.ToCurrencyString(amount, currencyCode, culture, format)`; the legacy `Currency.ToString(decimal, string, string)` extension is now marked `[Obsolete]`.
+            - Added `Currency.TryGetSymbolFromCurrency` and `Currency.NormalizeCurrencyCode`; `GetSymbolFromCurrency` now trims the input.
+            - `FormatAmount` overloads for `double` and `float` now throw `ArgumentOutOfRangeException` (instead of `OverflowException`) for `NaN`, `Infinity` or values outside the `decimal` range.
+            - Symbol map cleanup: cryptocurrency codes (BTC, ETH, LTC, XBT) moved to a separate non-ISO table; removed obsolete/non-ISO codes (RMB, TRL, LTL, LVL, EEK, MRO, STD); corrected the symbols for BHD, OMR, KWD, JOD and LYD.
+        </PackageReleaseNotes>
+        <Authors>Gianpiero Caretti</Authors>
+        <Company>GP software engineering</Company>
+        <Copyright>(c) 2018-26 GP software engineering</Copyright>
+    </PropertyGroup>
+</Project>

@@ -174,7 +174,7 @@ namespace GPSoftware.Core.Emails {
         ///     Provides a smart fallback to handle common false-positives with SMTP certificates,
         ///     such as mismatched hostnames on shared hosting providers.
         /// </summary>
-        private bool IsKnownMailServerCertificate(X509Certificate certificate, X509Chain chain, SslPolicyErrors sslPolicyErrors) {
+        private static bool IsKnownMailServerCertificate(X509Certificate certificate, X509Chain chain, SslPolicyErrors sslPolicyErrors) {
 
             // A common issue with shared mail servers (like cPanel or ISPConfig) is that
             // they use a valid certificate issued to the hosting provider's main domain,
@@ -192,7 +192,7 @@ namespace GPSoftware.Core.Emails {
             return false;
         }
 
-        private string ReadMessageFromStream(Stream stream) {
+        private static string ReadMessageFromStream(Stream stream) {
             byte[] buffer = new byte[DEFAULT_BUFFER_SIZE];
             StringBuilder messageData = new StringBuilder();
             int bytes;
@@ -212,7 +212,7 @@ namespace GPSoftware.Core.Emails {
             return messageData.ToString();
         }
 
-        private async Task<string> ReadMessageFromStreamAsync(Stream stream) {
+        private static async Task<string> ReadMessageFromStreamAsync(Stream stream) {
             byte[] buffer = new byte[DEFAULT_BUFFER_SIZE];
             StringBuilder messageData = new StringBuilder();
             int bytes;

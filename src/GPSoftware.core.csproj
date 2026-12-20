@@ -1,8 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-    <Import Project="Version.props" />
-    
+    <Import Project="..\build.props" />
+
     <PropertyGroup>
-        <TargetFrameworks>net10.0;net8.0;net6.0;netstandard2.0</TargetFrameworks>
+        <TargetFrameworks>net11.0;net10.0;net9.0;net8.0;net6.0;netstandard2.0</TargetFrameworks>
         <ImplicitUsings>disable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <LangVersion>latest</LangVersion>
@@ -13,7 +13,7 @@
         <Title>A lightweight, versatile, high-performance .NET library providing essential utilities and extension methods.</Title>
         <Description>
             Built with cross-compatibility in mind, it supports modern .NET runtimes while remaining fully functional for legacy systems.
-            The library targets .NET Standard 2.0, .NET6.0 and successive ensuring it can be used across a wide range of platforms.
+            The library targets .NET Standard 2.0, .NET 6.0 and successive ensuring it can be used across a wide range of platforms.
         </Description>
 
         <AppxAutoIncrementPackageRevision>True</AppxAutoIncrementPackageRevision>
@@ -32,44 +32,52 @@
         <PackageReadmeFile>README.md</PackageReadmeFile>
     </PropertyGroup>
 
+    <!-- Polyfill C# per target legacy -->
+    <ItemGroup>
+        <PackageReference Include="PolySharp" Version="1.17.*" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+    </ItemGroup>
+
+    <!-- .NET Standard 2.0 -->
     <ItemGroup Condition="$(TargetFramework.StartsWith('netstandard'))">
         <PackageReference Include="System.ComponentModel.Annotations" Version="5.0.0" />
         <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
     </ItemGroup>
 
-    <ItemGroup Condition="'$(TargetFramework)' == 'net8.0' Or '$(TargetFramework)' == 'net10.0'">
-        <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.15" />
-        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.15" />
+    <!-- Target: .NET Standard 2.0 e .NET 6.0 -->
+    <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0' Or '$(TargetFramework)' == 'net6.0'">
+        <PackageReference Include="Microsoft.Extensions.Options" Version="6.0.*" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="6.0.*" />
     </ItemGroup>
 
-    <ItemGroup Condition="'$(TargetFramework)' == 'net6.0' Or '$(TargetFramework)' == 'netstandard2.0'">    
-        <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.15" />
-        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.15" />
+    <!-- Target: .NET 8.0 -->
+    <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
+        <PackageReference Include="Microsoft.Extensions.Options" Version="8.0.*" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.*" />
     </ItemGroup>
 
-    <ItemGroup>
-        <PackageReference Include="PolySharp" Version="1.17.1">
-            <PrivateAssets>all</PrivateAssets>
-            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-        </PackageReference>
+    <!-- Target: .NET 9.0 -->
+    <ItemGroup Condition="'$(TargetFramework)' == 'net9.0'">
+        <PackageReference Include="Microsoft.Extensions.Options" Version="9.0.*" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.*" />
     </ItemGroup>
 
+    <!-- Target: .NET 10.0 -->
+    <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+        <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.*" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.*" />
+    </ItemGroup>
+
+    <!-- Target: .NET 11.0 -->
+    <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+        <PackageReference Include="Microsoft.Extensions.Options" Version="11.0.*" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.*" />
+    </ItemGroup>
+
+    <!-- assets for NuGet -->
     <ItemGroup>
         <None Remove="deploy_corelib.cmd" />
         <None Remove="deploy_lib.cmd" />
-    </ItemGroup>
-
-    <ItemGroup>
-        <None Include="..\README.md">
-            <Pack>True</Pack>
-            <PackagePath>\</PackagePath>
-        </None>
-    </ItemGroup>
-
-    <ItemGroup>
-        <None Include="package_icon.png">
-            <Pack>True</Pack>
-            <PackagePath>\</PackagePath>
-        </None>
+        <None Include="..\README.md" Pack="true" PackagePath="\" />
+        <None Include="package_icon.png" Pack="true" PackagePath="\" />
     </ItemGroup>
 </Project>

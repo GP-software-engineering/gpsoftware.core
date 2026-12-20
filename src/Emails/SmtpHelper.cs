@@ -38,7 +38,7 @@ namespace GPSoftware.Core.Emails {
         /// <param name="reason">The raw response or error message from the server.</param>
         /// <returns>True if the EHLO command was successful; otherwise, false.</returns>
         public static bool EHLOcheck(string server, int port, SecureSocketMode secureMode, out string reason) {
-            ISmtpConnector connector = null;
+            ISmtpConnector? connector = null;
             try {
                 switch (secureMode) {
                     case SecureSocketMode.None:
@@ -65,7 +65,7 @@ namespace GPSoftware.Core.Emails {
                             connector.StartTls(); // Automatically negotiates the secure stream
 
                             // Send EHLO again over the secure channel (No 220 greeting is sent after TLS negotiation)
-                            return SendEhlo(connector, out reason); 
+                            return SendEhlo(connector, out reason);
                         } else {
                             if (secureMode == SecureSocketMode.StartTls) {
                                 reason = "STARTTLS is not available on this server";
@@ -79,10 +79,12 @@ namespace GPSoftware.Core.Emails {
                         reason = "Unknown SecureSocketMode";
                         return false;
                 }
-            } catch (Exception ex) {
+            }
+            catch (Exception ex) {
                 reason = ex.Message;
                 return false;
-            } finally {
+            }
+            finally {
                 connector?.Dispose();
             }
         }
@@ -115,7 +117,7 @@ namespace GPSoftware.Core.Emails {
         /// <param name="reason">The raw response or error message from the server.</param>
         /// <returns>True if authentication succeeded; otherwise, false.</returns>
         public static bool ValidateCredentials(string userName, string password, string server, int port, SecureSocketMode secureMode, out string reason) {
-            ISmtpConnector connector = null;
+            ISmtpConnector? connector = null;
             try {
                 switch (secureMode) {
                     case SecureSocketMode.None:
@@ -134,7 +136,7 @@ namespace GPSoftware.Core.Emails {
                     case SecureSocketMode.StartTlsWhenAvailable:
                     case SecureSocketMode.StartTls:
                         connector = new SmtpConnector(server, port, enableSsl: false);
-                        
+
                         if (!ReadGreeting(connector, out reason)) return false;
                         if (!SendEhlo(connector, out reason)) return false;
 
@@ -162,10 +164,12 @@ namespace GPSoftware.Core.Emails {
                 connector.WriteLine(Convert.ToBase64String(Encoding.UTF8.GetBytes(password)));
                 return connector.CheckResponse(235, out reason);
 
-            } catch (Exception ex) {
+            }
+            catch (Exception ex) {
                 reason = ex.Message;
                 return false;
-            } finally {
+            }
+            finally {
                 connector?.Dispose();
             }
         }
@@ -227,39 +231,39 @@ namespace GPSoftware.Core.Emails {
         ///     Returns the success status and the server's reply reason.
         /// </summary>
         public static async Task<(bool IsSuccess, string Reason)> EHLOcheckExAsync(string server, int port, SecureSocketMode secureMode) {
-            ISmtpConnector connector = null;
+            ISmtpConnector? connector = null;
             try {
                 switch (secureMode) {
                     case SecureSocketMode.None:
                         connector = new SmtpConnector(server, port, enableSsl: false);
-                        
+
                         var greetNone = await ReadGreetingAsync(connector).ConfigureAwait(false);
                         if (!greetNone.IsSuccess) return greetNone;
-                        
+
                         return await SendEhloAsync(connector).ConfigureAwait(false);
 
                     case SecureSocketMode.SslOnConnect:
                         connector = new SmtpConnector(server, port, enableSsl: true);
                         await connector.AuthenticateAsClientAsync().ConfigureAwait(false);
-                        
+
                         var greetSsl = await ReadGreetingAsync(connector).ConfigureAwait(false);
                         if (!greetSsl.IsSuccess) return greetSsl;
-                        
+
                         return await SendEhloAsync(connector).ConfigureAwait(false);
 
                     case SecureSocketMode.StartTlsWhenAvailable:
                     case SecureSocketMode.StartTls:
                         connector = new SmtpConnector(server, port, enableSsl: false);
-                        
+
                         var greetTls = await ReadGreetingAsync(connector).ConfigureAwait(false);
                         if (!greetTls.IsSuccess) return greetTls;
-                        
+
                         var ehloTls = await SendEhloAsync(connector).ConfigureAwait(false);
                         if (!ehloTls.IsSuccess) return ehloTls;
 
                         if (GetSmtpCapabilities(ehloTls.Reason).HasFlag(SmtpCapabilities.StartTLS)) {
                             await connector.StartTlsAsync().ConfigureAwait(false);
-                            return await SendEhloAsync(connector).ConfigureAwait(false); 
+                            return await SendEhloAsync(connector).ConfigureAwait(false);
                         } else {
                             if (secureMode == SecureSocketMode.StartTls) {
                                 return (false, "STARTTLS is not available on this server");
@@ -271,9 +275,11 @@ namespace GPSoftware.Core.Emails {
                     default:
                         return (false, "Unknown SecureSocketMode");
                 }
-            } catch (Exception ex) {
+            }
+            catch (Exception ex) {
                 return (false, ex.Message);
-            } finally {
+            }
+            finally {
                 connector?.Dispose();
             }
         }
@@ -283,7 +289,7 @@ namespace GPSoftware.Core.Emails {
         ///     This prevents Thread Pool starvation by fully yielding the thread during network I/O.
         /// </summary>
         public static async Task<bool> ValidateCredentialsAsync(string userName, string password, string server, int port, SecureSocketMode secureMode) {
-            ISmtpConnector connector = null;
+            ISmtpConnector? connector = null;
             try {
                 switch (secureMode) {
                     case SecureSocketMode.None:
@@ -302,9 +308,9 @@ namespace GPSoftware.Core.Emails {
                     case SecureSocketMode.StartTlsWhenAvailable:
                     case SecureSocketMode.StartTls:
                         connector = new SmtpConnector(server, port, enableSsl: false);
-                        
+
                         if (!(await ReadGreetingAsync(connector).ConfigureAwait(false)).IsSuccess) return false;
-                        
+
                         var ehloResult = await SendEhloAsync(connector).ConfigureAwait(false);
                         if (!ehloResult.IsSuccess) return false;
 
@@ -330,9 +336,11 @@ namespace GPSoftware.Core.Emails {
                 await connector.WriteLineAsync(Convert.ToBase64String(Encoding.UTF8.GetBytes(password))).ConfigureAwait(false);
                 return await connector.CheckResponseAsync(235).ConfigureAwait(false);
 
-            } catch {
+            }
+            catch {
                 return false;
-            } finally {
+            }
+            finally {
                 connector?.Dispose();
             }
         }
@@ -422,9 +430,10 @@ namespace GPSoftware.Core.Emails {
                     return tcpClient.Connected;
 #endif
                 }
-            } catch {
+            }
+            catch {
                 // Connection failed due to network unreachable, firewall blocking, or timeout exception
-                return false; 
+                return false;
             }
         }
     }

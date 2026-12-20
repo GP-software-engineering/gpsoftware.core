@@ -1,4 +1,4 @@
-﻿# GPSoftware Core library Deployment guide
+# GPSoftware Core library Deployment guide
 [![Nuget](https://img.shields.io/nuget/v/GPSoftware.Core.svg)](https://www.nuget.org/packages/GPSoftware.Core)
 [![Nuget Downloads](https://img.shields.io/nuget/dt/GPSoftware.Core)](https://www.nuget.org/packages/GPSoftware.Core)
 <hr />
@@ -13,8 +13,10 @@ Before running any commands, ensure the required static files defined in your .c
 
 #### Step 2: Upadete the package release notes
 
-Open the .csproj file and update the content into the tag 
+Open the file build.props and update the content into the tags 
 ```
+<VersionPrefix>...</VersionPrefix>
+
 <PackageReleaseNotes>
   ...
 </PackageReleaseNotes>
