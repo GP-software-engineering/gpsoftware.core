@@ -93,6 +93,18 @@ namespace GPSoftware.Core.Validation {
         }
 
         /// <summary>
+        ///     Checks that the passed struct value is not the default value for its type.
+        /// </summary>
+        /// <exception cref="ArgumentException">if the value equals the default value of <typeparamref name="T"/></exception>
+        public static T NotDefault<T>(T value, string parameterName, string? message = null) where T : struct {
+            if (EqualityComparer<T>.Default.Equals(value, default)) {
+                throw new ArgumentException(message ?? $"{parameterName} cannot be the default value!", parameterName);
+            }
+
+            return value;
+        }
+
+        /// <summary>
         ///     Check the passed value is not null or only with white spaces and has a length in the passed range.
         ///     if not, throw an exception with a default or optionally passed message
         /// </summary>
@@ -158,6 +170,29 @@ namespace GPSoftware.Core.Validation {
             
             if (value is null || value.Count == 0) {
                 throw new ArgumentException(message ?? $"{parameterName} cannot be null or empty!", parameterName);
+            }
+
+            return value;
+        }
+
+        /// <summary>
+        ///     Check the passed sequence is not null and contains at least one element.
+        ///     If not, throw an exception with a default or optionally passed message.
+        /// </summary>
+        /// <exception cref="ArgumentException">if the sequence is null or empty</exception>
+        public static IEnumerable<T> NotNullOrEmpty<T>(
+            IEnumerable<T>? value,
+            string parameterName,
+            string? message = null) {
+
+            if (value is null) {
+                throw new ArgumentException(message ?? $"{parameterName} cannot be null or empty!", parameterName);
+            }
+
+            using (IEnumerator<T> enumerator = value.GetEnumerator()) {
+                if (!enumerator.MoveNext()) {
+                    throw new ArgumentException(message ?? $"{parameterName} cannot be null or empty!", parameterName);
+                }
             }
 
             return value;

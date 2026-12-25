@@ -167,6 +167,34 @@ namespace GPSoftware.Core.Linq {
 
         #endregion
 
+        #region OrderBy by property name
+
+        [Fact]
+        public void OrderBy_PropertyName_ShouldOrderAscending() {
+            var result = CreateProbes().AsQueryable().OrderBy("Name").ToList();
+            result[0].Name.ShouldBe("Luca Bianchi");
+            result[1].Name.ShouldBe("Mario Rossi");
+        }
+
+        [Fact]
+        public void OrderByDescending_PropertyName_ShouldOrderDescending() {
+            var result = CreateProbes().AsQueryable().OrderByDescending("Number").ToList();
+            result[0].Number.ShouldBe(142);
+        }
+
+        [Fact]
+        public void OrderBy_PropertyName_ShouldBeCaseInsensitive() {
+            var result = CreateProbes().AsQueryable().OrderBy("number").ToList();
+            result[0].Number.ShouldBe(42);
+        }
+
+        [Fact]
+        public void OrderBy_UnknownProperty_ShouldThrow() {
+            Should.Throw<ArgumentException>(() => CreateProbes().AsQueryable().OrderBy("DoesNotExist").ToList());
+        }
+
+        #endregion
+
         /// <summary>Entity with every supported property type plus an unsupported one.</summary>
         private sealed class Probe {
             [FlatSearchAllowed] public string? Name { get; set; }

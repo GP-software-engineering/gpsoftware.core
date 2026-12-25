@@ -18,6 +18,47 @@ namespace GPSoftware.Core.Extensions {
         }
 
         /// <summary>
+        ///     Returns the earlier date between two dates, preserving the offset.
+        /// </summary>
+        public static DateTimeOffset Min(this DateTimeOffset dt1, DateTimeOffset dt2) {
+            return (dt1 <= dt2 ? dt1 : dt2);
+        }
+
+        /// <summary>
+        ///     Returns the same date with the time component set to 00:00:00, preserving the offset.
+        /// </summary>
+        public static DateTimeOffset StartOfDay(this DateTimeOffset dt) {
+            return new DateTimeOffset(dt.Year, dt.Month, dt.Day, 0, 0, 0, dt.Offset);
+        }
+
+        /// <summary>
+        ///     Returns the same date with the time component set to 23:59:59.9999999, preserving the offset.
+        /// </summary>
+        public static DateTimeOffset EndOfDay(this DateTimeOffset dt) {
+            return StartOfDay(dt).AddDays(1).AddTicks(-1);
+        }
+
+        /// <summary>
+        ///     Returns true when the two dates fall on the same calendar day (in their own offset).
+        /// </summary>
+        public static bool IsSameDay(this DateTimeOffset dt1, DateTimeOffset dt2) {
+            return dt1.Date == dt2.Date;
+        }
+
+        /// <summary>
+        ///     Returns the age in completed years of a person born on this date, evaluated at
+        ///     <paramref name="referenceDate"/> (or <see cref="DateTimeOffset.Now"/> when omitted).
+        /// </summary>
+        public static int Age(this DateTimeOffset birthDate, DateTimeOffset? referenceDate = null) {
+            DateTimeOffset reference = referenceDate ?? DateTimeOffset.Now;
+            int age = reference.Year - birthDate.Year;
+            if (reference.Month < birthDate.Month || (reference.Month == birthDate.Month && reference.Day < birthDate.Day)) {
+                age--;
+            }
+            return age;
+        }
+
+        /// <summary>
         ///     Gets the date representing the start of the week for the specified date (00:00:00),
         ///     preserving the offset.
         /// </summary>

@@ -81,20 +81,12 @@ namespace GPSoftware.Core.Typescript {
         public TsAuthorizeAttribute(params string[] permissions) {
             Permissions = permissions;
         }
-
-        //public override string ToString() {
-        //    StringBuilder str = new StringBuilder();
-        //    foreach (var item in Permissions) {
-        //        str.AppendFormat("\"{0}\", ", item);
-        //    }
-        //    return str.ToString();
-        //}
     }
 
     /// <summary>
     ///     This attribute is used on a enum values to make that value usable only by authorized users.
     /// </summary>
-    [AttributeUsage(/* AttributeTargets.Interface | AttributeTargets.Class | AttributeTargets.Enum | */ AttributeTargets.All)]
+    [AttributeUsage(AttributeTargets.All)]
     public class TsMasterKeysAttribute : Attribute {
 
         //public Type MasterFKType { get; private set; }
@@ -109,13 +101,5 @@ namespace GPSoftware.Core.Typescript {
         public TsMasterKeysAttribute(params string[] masterFKvalues) {
             MasterFKValues = masterFKvalues;
         }
-
-        //public override string ToString() {
-        //    StringBuilder str = new StringBuilder();
-        //    foreach (var item in Permissions) {
-        //        str.AppendFormat("\"{0}\", ", item);
-        //    }
-        //    return str.ToString();
-        //}
     }
 }

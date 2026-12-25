@@ -11,7 +11,7 @@ Before running any commands, ensure the required static files defined in your .c
 1. `README.md`: The markdown file for the package description.
 2. `package_icon.png`: The icon image for the gallery.
 
-#### Step 2: Upadete the package release notes
+#### Step 2: Update the package release notes
 
 Open the file build.props and update the content into the tags 
 ```

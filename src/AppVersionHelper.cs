@@ -2,7 +2,6 @@
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
-using GPSoftware.Core.Extensions;
 
 namespace GPSoftware.Core {
 
@@ -15,6 +14,7 @@ namespace GPSoftware.Core {
         private readonly FileInfo _info;
 
         private static AppVersionHelper? s_instance;
+        private static readonly object s_instanceLock = new object();
 
         /// <summary>
         ///
@@ -26,15 +26,24 @@ namespace GPSoftware.Core {
             _versionInfo = FileVersionInfo.GetVersionInfo(_assembly.Location);
         }
 
+        /// <summary>
+        ///     Returns the cached instance for the specified assembly, creating it when needed.
+        ///     The access is thread-safe.
+        /// </summary>
+        /// <param name="assembly">The assembly whose version information is required.</param>
         public static AppVersionHelper GetInstance(Assembly assembly) {
-            if (s_instance?._assembly != assembly) {
-                s_instance = new AppVersionHelper(assembly);
+            if (assembly is null) throw new ArgumentNullException(nameof(assembly));
+
+            lock (s_instanceLock) {
+                if (s_instance?._assembly != assembly) {
+                    s_instance = new AppVersionHelper(assembly);
+                }
+                return s_instance;
             }
-            return s_instance;
         }
 
         /// <summary>
-        /// Gets current version of the application or null if the file did not contain version informatio
+        ///     Gets the current product version of the application, or null if the file did not contain version information.
         /// </summary>
         public string? Version {
             get {
@@ -72,12 +81,23 @@ namespace GPSoftware.Core {
         }
 
         /// <summary>
-        ///     Return the short version of the assembly version
+        ///     Gets the informational version of the assembly (for example <c>"1.2.3+abcdef"</c>), or null when not defined.
+        /// </summary>
+        public string? InformationalVersion {
+            get {
+                return _assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+            }
+        }
+
+        /// <summary>
+        ///     Return the short version of the assembly version (all the segments except the last one).
         /// </summary>
         public string? AssemblyVersionShort {
             get {
                 var version = this.AssemblyVersion;
-                return version?.SubstringOrEmpty(0, version.LastIndexOf('.'));
+                if (string.IsNullOrEmpty(version)) return version;
+                int lastDot = version!.LastIndexOf('.');
+                return lastDot <= 0 ? version : version.Substring(0, lastDot);
             }
         }
 

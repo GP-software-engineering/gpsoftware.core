@@ -446,7 +446,7 @@ namespace GPSoftware.Core.Globalization {
             yield return new KeyValuePair<string, string>("JOD", "د.ا");
             yield return new KeyValuePair<string, string>("JPY", "¥");
             yield return new KeyValuePair<string, string>("KES", "KSh");
-            yield return new KeyValuePair<string, string>("KGS", "лв");
+            yield return new KeyValuePair<string, string>("KGS", "сом");
             yield return new KeyValuePair<string, string>("KHR", "៛");
             yield return new KeyValuePair<string, string>("KMF", "CF");
             yield return new KeyValuePair<string, string>("KPW", "₩");
@@ -525,7 +525,7 @@ namespace GPSoftware.Core.Globalization {
             yield return new KeyValuePair<string, string>("UYI", "UYI");
             yield return new KeyValuePair<string, string>("UYU", "$U");
             yield return new KeyValuePair<string, string>("UYW", "UYW");
-            yield return new KeyValuePair<string, string>("UZS", "лв");
+            yield return new KeyValuePair<string, string>("UZS", "so'm");
             yield return new KeyValuePair<string, string>("VEF", "Bs");
             yield return new KeyValuePair<string, string>("VES", "Bs.S");
             yield return new KeyValuePair<string, string>("VND", "₫");

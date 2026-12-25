@@ -49,5 +49,32 @@ namespace GPSoftware.Core.Extensions {
             source.Add(item);
             return true;
         }
+
+        /// <summary>
+        ///     Returns the element at the specified index of the sequence, or the default value of
+        ///     <typeparamref name="T"/> (e.g. <c>null</c> for reference types) when the index is out of range
+        ///     or negative. Never throws on out-of-range access.
+        /// </summary>
+        /// <typeparam name="T">Type of the items in the collection.</typeparam>
+        /// <param name="source">The source sequence. A null sequence returns the default value.</param>
+        /// <param name="index">The zero-based index of the element to retrieve.</param>
+        /// <returns>The element at <paramref name="index"/>, or <c>default(T)</c> when not available.</returns>
+        public static T? GetElementAtOrDefault<T>(this IEnumerable<T> source, int index) {
+            if (source is null || index < 0) return default;
+
+            if (source is IList<T> list) {
+                return index < list.Count ? list[index] : default;
+            }
+            if (source is IReadOnlyList<T> readOnlyList) {
+                return index < readOnlyList.Count ? readOnlyList[index] : default;
+            }
+
+            int currentIndex = 0;
+            foreach (T item in source) {
+                if (currentIndex == index) return item;
+                currentIndex++;
+            }
+            return default;
+        }
     }
 }

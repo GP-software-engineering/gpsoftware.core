@@ -1,5 +1,6 @@
-﻿using System;
+using System;
 using System.Text.RegularExpressions;
+using GPSoftware.Core.Helpers;
 
 namespace GPSoftware.Core.Extensions {
 
@@ -82,11 +83,19 @@ namespace GPSoftware.Core.Extensions {
         }
 
         /// <summary>
-        ///     Returns a number that represents how many occurrences of the passed value are in a string
+        ///     Returns the number of non-overlapping occurrences of <paramref name="value"/> in the string.
         /// </summary>
+        /// <param name="str">The string to search.</param>
+        /// <param name="value">The value to search for. An empty value always returns 0.</param>
+        /// <param name="startIndex">The optional index (0-based) from which to start counting.</param>
         public static int Count(this string str, string value, int startIndex = 0) {
+            if (str is null) throw new ArgumentNullException(nameof(str));
+            if (string.IsNullOrEmpty(value)) return 0;
+            if (startIndex < 0 || startIndex > str.Length) throw new ArgumentOutOfRangeException(nameof(startIndex));
+
             var source = (startIndex > 0) ? str.Substring(startIndex) : str;
-            return (source.Length - source.Replace(value, string.Empty).Length);
+            // Each (non-overlapping) occurrence removes value.Length characters from the replaced string.
+            return (source.Length - source.Replace(value, string.Empty).Length) / value.Length;
         }
 
         /// <summary>
@@ -127,6 +136,13 @@ namespace GPSoftware.Core.Extensions {
         public static string EnsureEndsWith(this string str, string postfix, StringComparison comparisonType = StringComparison.CurrentCulture) {
             return str.EndsWith(postfix, comparisonType) ? str : (str + postfix);
         }
+
+        /// <summary>
+        ///     Generates a SEO-friendly URL slug from the string.
+        ///     Example: "Hello World! This is a Test" -> "hello-world-this-is-a-test".
+        /// </summary>
+        /// <remarks>Delegates to <see cref="UrlHelper.NormalizeAsUrl"/>.</remarks>
+        public static string ToSlug(this string? value) => UrlHelper.NormalizeAsUrl(value);
 
         /// <summary>
         ///     Return true if the string is an email address

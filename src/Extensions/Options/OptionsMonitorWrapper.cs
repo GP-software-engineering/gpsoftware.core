@@ -1,25 +1,34 @@
 using System;
 using Microsoft.Extensions.Options;
 
-namespace GPSoftware.Core.Extensions.Options;
+namespace GPSoftware.Core.Extensions.Options {
 
-#nullable disable
+    /// <summary>
+    ///     <see cref="IOptionsMonitor{TOptions}"/> wrapper that exposes a fixed options instance without change notifications.
+    /// </summary>
+    /// <remarks>
+    ///     This implementation does not support change notifications: <c>OnChange</c> returns a no-op disposable and never
+    ///     invokes the listener.
+    /// </remarks>
+    /// <typeparam name="TOptions">The type of options being monitored.</typeparam>
+    public class OptionsMonitorWrapper<TOptions> : IOptionsMonitor<TOptions> where TOptions : class, new() {
 
-/// <summary>
-///     <see cref="IOptionsMonitor{TOptions}"/> wrapper for accessing options, allowing retrieval of the current value without change notifications.
-/// </summary>
-/// <remarks>This implementation does not support change notifications; the OnChange method does not perform any
-/// actions.</remarks>
-/// <typeparam name="TOptions">The type of options being monitored. Must be a reference type with a parameterless constructor.</typeparam>
-/// 
-public class OptionsMonitorWrapper<TOptions> : IOptionsMonitor<TOptions> where TOptions : class, new() {
-    public OptionsMonitorWrapper(TOptions options) {
-        CurrentValue = options;
+        private sealed class NoopDisposable : IDisposable {
+            public static readonly NoopDisposable Instance = new NoopDisposable();
+            public void Dispose() { }
+        }
+
+        public OptionsMonitorWrapper(TOptions options) {
+            CurrentValue = options;
+        }
+
+        /// <inheritdoc />
+        public TOptions CurrentValue { get; }
+
+        /// <inheritdoc />
+        public TOptions Get(string? name) => CurrentValue;
+
+        /// <inheritdoc />
+        public IDisposable OnChange(Action<TOptions, string> listener) => NoopDisposable.Instance;
     }
-
-    public TOptions CurrentValue { get; }
-    public TOptions Get(string name) => CurrentValue;
-    public IDisposable OnChange(Action<TOptions, string> listener) => null;    // do nothing, we don't support change notifications
 }
-
-#nullable restore

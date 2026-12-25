@@ -11,7 +11,7 @@ namespace GPSoftware.Core.Validation {
     ///     <see cref="ValidationAttribute.ErrorMessageResourceType"/> and <see cref="ValidationAttribute.ErrorMessageResourceName"/>.
     /// </summary>
     [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field | AttributeTargets.Parameter)]
-    public class DatetimeRangeAttribute : ValidationAttribute {
+    public class DateTimeRangeAttribute : ValidationAttribute {
 
         /// <summary>
         ///     The minimum allowed date string (e.g., "2023-01-01" or "Now-5d").
@@ -24,11 +24,11 @@ namespace GPSoftware.Core.Validation {
         public string Maximum { get; }
 
         /// <summary>
-        ///     Initializes a new instance of the <see cref="DatetimeRangeAttribute"/> class.
+        ///     Initializes a new instance of the <see cref="DateTimeRangeAttribute"/> class.
         /// </summary>
         /// <param name="minimum">The minimum date expression.</param>
         /// <param name="maximum">The maximum date expression.</param>
-        public DatetimeRangeAttribute(string minimum, string maximum) {
+        public DateTimeRangeAttribute(string minimum, string maximum) {
             Minimum = minimum;
             Maximum = maximum;
 

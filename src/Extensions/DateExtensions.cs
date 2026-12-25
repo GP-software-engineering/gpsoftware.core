@@ -44,6 +44,82 @@ namespace GPSoftware.Core.Extensions {
         }
 #endif
 
+        /// <summary>
+        ///     Returns the earlier date between two dates, preserving the <see cref="DateTimeKind"/>.
+        /// </summary>
+        public static DateTime Min(this DateTime dt1, DateTime dt2) {
+            return (dt1 <= dt2 ? dt1 : dt2);
+        }
+
+#if NET6_0_OR_GREATER
+        /// <summary>
+        ///     Returns the earlier date between two <see cref="DateOnly"/> values.
+        /// </summary>
+        public static DateOnly Min(this DateOnly dt1, DateOnly dt2) {
+            return (dt1 <= dt2 ? dt1 : dt2);
+        }
+#endif
+
+        // =========================================================================
+        // START / END OF DAY
+        // =========================================================================
+
+        /// <summary>
+        ///     Returns the same date with the time component set to 00:00:00, preserving the <see cref="DateTimeKind"/>.
+        /// </summary>
+        public static DateTime StartOfDay(this DateTime dt) {
+            return dt.Date;
+        }
+
+        /// <summary>
+        ///     Returns the same date with the time component set to 23:59:59.9999999, preserving the <see cref="DateTimeKind"/>.
+        /// </summary>
+        public static DateTime EndOfDay(this DateTime dt) {
+            return dt.Date.AddDays(1).AddTicks(-1);
+        }
+
+        /// <summary>
+        ///     Returns true when the two dates fall on the same calendar day.
+        /// </summary>
+        public static bool IsSameDay(this DateTime dt1, DateTime dt2) {
+            return dt1.Date == dt2.Date;
+        }
+
+        /// <summary>
+        ///     Returns the age in completed years of a person born on this date, evaluated at
+        ///     <paramref name="referenceDate"/> (or today when omitted).
+        /// </summary>
+        public static int Age(this DateTime birthDate, DateTime? referenceDate = null) {
+            DateTime reference = referenceDate ?? DateTime.Today;
+            int age = reference.Year - birthDate.Year;
+            if (reference.Month < birthDate.Month || (reference.Month == birthDate.Month && reference.Day < birthDate.Day)) {
+                age--;
+            }
+            return age;
+        }
+
+#if NET6_0_OR_GREATER
+        /// <summary>
+        ///     Returns true when the two dates fall on the same calendar day.
+        /// </summary>
+        public static bool IsSameDay(this DateOnly dt1, DateOnly dt2) {
+            return dt1 == dt2;
+        }
+
+        /// <summary>
+        ///     Returns the age in completed years of a person born on this date, evaluated at
+        ///     <paramref name="referenceDate"/> (or today when omitted).
+        /// </summary>
+        public static int Age(this DateOnly birthDate, DateOnly? referenceDate = null) {
+            DateOnly reference = referenceDate ?? DateOnly.FromDateTime(DateTime.Today);
+            int age = reference.Year - birthDate.Year;
+            if (reference.Month < birthDate.Month || (reference.Month == birthDate.Month && reference.Day < birthDate.Day)) {
+                age--;
+            }
+            return age;
+        }
+#endif
+
         // =========================================================================
         // START / END OF WEEK
         // =========================================================================

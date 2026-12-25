@@ -14,6 +14,7 @@ namespace GPSoftware.Core.Extensions {
         /// </summary>
         public static TDto Clone<TDto>(this TDto source)
             where TDto : IMyDto, new() {
+            if (source is null) throw new ArgumentNullException(nameof(source));
             return source.Clone(new TDto());
         }
 
@@ -23,16 +24,22 @@ namespace GPSoftware.Core.Extensions {
         public static TDtoDest Clone<TDtoSource, TDtoDest>(this TDtoSource source)
             where TDtoSource : IMyDto
             where TDtoDest : IMyDto, new() {
+            if (source is null) throw new ArgumentNullException(nameof(source));
             return source.Clone(new TDtoDest());
         }
 
         /// <summary>
         ///     Copy an object into a object of another type. ONLY SAME properties will be copied.
         ///     REMOVED 'new()' constraint here to allow recursion on Interfaces.
+        ///     Only properties that are of a simple type or that themselves implement <see cref="IMyDto"/> are deep-cloned;
+        ///     collections and other complex properties are copied by reference (shallow).
         /// </summary>
         public static TDtoDest Clone<TDtoSource, TDtoDest>(this TDtoSource source, TDtoDest dest)
             where TDtoSource : IMyDto
             where TDtoDest : IMyDto {
+
+            if (source is null) throw new ArgumentNullException(nameof(source));
+            if (dest is null) throw new ArgumentNullException(nameof(dest));
 
             var srcProperties = source.GetType().GetProperties();
             var destProperties = dest.GetType().GetProperties();
