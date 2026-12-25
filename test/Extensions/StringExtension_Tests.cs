@@ -1,5 +1,6 @@
 using System;
 using GPSoftware.Core.Extensions;
+using GPSoftware.Core.Extensions.Extras;
 
 namespace GPSoftware.core.Tests.Extensions {
 
@@ -123,5 +124,80 @@ namespace GPSoftware.core.Tests.Extensions {
             input.EnsureEndsWith(".coM", StringComparison.InvariantCultureIgnoreCase).ShouldBe(input);
         }
 
+        [Theory]
+        [InlineData(null, true)]
+        [InlineData("", true)]
+        [InlineData("   ", false)]
+        [InlineData("abc", false)]
+        public void IsNullOrEmpty_Test(string? input, bool expectedEmpty) {
+            input.IsNullOrEmpty().ShouldBe(expectedEmpty);
+            input.IsNotNullOrEmpty().ShouldBe(!expectedEmpty);
+        }
+
+        [Theory]
+        [InlineData(null, true)]
+        [InlineData("", true)]
+        [InlineData("   ", true)]
+        [InlineData("abc", false)]
+        public void IsNullOrWhiteSpace_Test(string? input, bool expectedWhiteSpace) {
+            input.IsNullOrWhiteSpace().ShouldBe(expectedWhiteSpace);
+            input.IsNotNullOrWhiteSpace().ShouldBe(!expectedWhiteSpace);
+        }
+
+        [Theory]
+        [InlineData("123", 123)]
+        [InlineData("not-a-number", 0)]
+        [InlineData(null, 0)]
+        public void ToInt_Test(string? input, int expected) {
+            input.ToInt().ShouldBe(expected);
+        }
+
+        [Fact]
+        public void ToInt_ShouldReturnCustomDefault_WhenInvalid() {
+            "abc".ToInt(defaultValue: 42).ShouldBe(42);
+        }
+
+        [Fact]
+        public void NumericConversions_ShouldUseDefault_WhenInvalid() {
+            "abc".ToLong(7L).ShouldBe(7L);
+            "abc".ToShort((short)5).ShouldBe((short)5);
+            "abc".ToDecimal(1.5m).ShouldBe(1.5m);
+            "abc".ToDouble(2.5d).ShouldBe(2.5d);
+            "abc".ToFloat(3.5f).ShouldBe(3.5f);
+            "abc".ToBool(true).ShouldBeTrue();
+        }
+
+        [Fact]
+        public void NumericConversions_ShouldParse_IntegerValuesRegardlessOfCulture() {
+            "42".ToLong().ShouldBe(42L);
+            "42".ToShort().ShouldBe((short)42);
+            "42".ToDecimal().ShouldBe(42m);
+            "42".ToDouble().ShouldBe(42d);
+            "42".ToFloat().ShouldBe(42f);
+            "true".ToBool().ShouldBeTrue();
+        }
+
+        [Theory]
+        [InlineData("Hello World! This is a Test", "hello-world-this-is-a-test")]
+        [InlineData("Ciao Mondo! È un bel giorno", "ciao-mondo-e-un-bel-giorno")]
+        [InlineData("", "")]
+        public void ToSlug_Test(string input, string expected) {
+            input.ToSlug().ShouldBe(expected);
+        }
+
+        [Theory]
+        [InlineData("aaaa", "aa", 2)]
+        [InlineData("aaa", "aa", 1)]
+        [InlineData("ababa", "ab", 2)]
+        [InlineData("abc", "x", 0)]
+        [InlineData("abc", "", 0)]
+        public void Count_String_ShouldCountOccurrences(string input, string value, int expected) {
+            input.Count(value).ShouldBe(expected);
+        }
+
+        [Fact]
+        public void Count_String_WithStartIndex_ShouldSkipPrefix() {
+            "ababab".Count("ab", 2).ShouldBe(2);
+        }
     }
 }

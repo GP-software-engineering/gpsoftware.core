@@ -13,7 +13,7 @@ namespace GPSoftware.Core.Emails {
         ///     Gets or sets a custom callback to validate the server certificate.
         ///     If null, the default internal validation logic is applied.
         /// </summary>
-        RemoteCertificateValidationCallback ServerCertificateValidationCallback { get; set; }
+        RemoteCertificateValidationCallback? ServerCertificateValidationCallback { get; set; }
 
         /// <summary>
         ///     Checks if the SMTP server responded with the expected status code.

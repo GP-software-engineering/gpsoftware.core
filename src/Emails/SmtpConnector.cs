@@ -20,7 +20,7 @@ namespace GPSoftware.Core.Emails {
         public int Port { get; protected set; }
 
         /// <inheritdoc />
-        public RemoteCertificateValidationCallback ServerCertificateValidationCallback { get; set; }
+        public RemoteCertificateValidationCallback? ServerCertificateValidationCallback { get; set; }
 
         private readonly TcpClient _client;
         private Stream _netStream;
@@ -155,7 +155,11 @@ namespace GPSoftware.Core.Emails {
             await AuthenticateAsClientAsync(checkCertificateRevocation).ConfigureAwait(false);
         }
 
+#if NET6_0_OR_GREATER
+        private bool ValidateServerCertificate(object sender, X509Certificate? certificate, X509Chain? chain, SslPolicyErrors sslPolicyErrors) {
+#else
         private bool ValidateServerCertificate(object sender, X509Certificate certificate, X509Chain chain, SslPolicyErrors sslPolicyErrors) {
+#endif
             // 1. If the developer provided a custom callback via the interface, we honor it above all else.
             if (ServerCertificateValidationCallback != null) {
                 return ServerCertificateValidationCallback(sender, certificate, chain, sslPolicyErrors);
@@ -174,7 +178,7 @@ namespace GPSoftware.Core.Emails {
         ///     Provides a smart fallback to handle common false-positives with SMTP certificates,
         ///     such as mismatched hostnames on shared hosting providers.
         /// </summary>
-        private static bool IsKnownMailServerCertificate(X509Certificate certificate, X509Chain chain, SslPolicyErrors sslPolicyErrors) {
+        private static bool IsKnownMailServerCertificate(X509Certificate? certificate, X509Chain? chain, SslPolicyErrors sslPolicyErrors) {
 
             // A common issue with shared mail servers (like cPanel or ISPConfig) is that
             // they use a valid certificate issued to the hosting provider's main domain,
@@ -197,16 +201,18 @@ namespace GPSoftware.Core.Emails {
             StringBuilder messageData = new StringBuilder();
             int bytes;
             Decoder decoder = Encoding.UTF8.GetDecoder();
+            int currentLineStart = 0;
+            int scannedIndex = 0;
 
             do {
                 bytes = stream.Read(buffer, 0, buffer.Length);
+                if (bytes == 0) break;
+
                 char[] chars = new char[decoder.GetCharCount(buffer, 0, bytes)];
                 decoder.GetChars(buffer, 0, bytes, chars, 0);
                 messageData.Append(chars);
 
-                if (messageData.ToString().IndexOf(EOF, StringComparison.Ordinal) != -1) {
-                    break;
-                }
+                if (IsResponseComplete(messageData, ref currentLineStart, ref scannedIndex)) break;
             } while (bytes != 0);
 
             return messageData.ToString();
@@ -217,25 +223,53 @@ namespace GPSoftware.Core.Emails {
             StringBuilder messageData = new StringBuilder();
             int bytes;
             Decoder decoder = Encoding.UTF8.GetDecoder();
+            int currentLineStart = 0;
+            int scannedIndex = 0;
 
             do {
                 bytes = await stream.ReadAsync(buffer, 0, buffer.Length).ConfigureAwait(false);
+                if (bytes == 0) break;
+
                 char[] chars = new char[decoder.GetCharCount(buffer, 0, bytes)];
                 decoder.GetChars(buffer, 0, bytes, chars, 0);
                 messageData.Append(chars);
 
-                if (messageData.ToString().IndexOf(EOF, StringComparison.Ordinal) != -1) {
-                    break;
-                }
+                if (IsResponseComplete(messageData, ref currentLineStart, ref scannedIndex)) break;
             } while (bytes != 0);
 
             return messageData.ToString();
         }
 
+        /// <summary>
+        ///     Determines whether the accumulated SMTP response is complete. A response may span multiple lines:
+        ///     continuation lines use the <c>"NNN-"</c> prefix while the final line uses <c>"NNN "</c> (or is just the
+        ///     three-digit code). Only the newly received characters are inspected on each call, avoiding the
+        ///     O(n²) cost of re-scanning the whole buffer.
+        /// </summary>
+        private static bool IsResponseComplete(StringBuilder messageData, ref int currentLineStart, ref int scannedIndex) {
+            for (int i = scannedIndex; i < messageData.Length; i++) {
+                if (messageData[i] != '\n') continue;
+
+                int contentLength = i - currentLineStart;
+                if (contentLength > 0 && messageData[i - 1] == '\r') contentLength--; // exclude the trailing CR
+
+                // A line shorter than 4 characters (e.g. "220") or whose 4th character is a space is the final line.
+                if (contentLength < 4 || messageData[currentLineStart + 3] == ' ') {
+                    return true;
+                }
+
+                // Otherwise the 4th character is '-' (continuation): keep reading the following lines.
+                currentLineStart = i + 1;
+            }
+
+            scannedIndex = messageData.Length;
+            return false;
+        }
+
         /// <inheritdoc />
         public void Dispose() {
             _netStream?.Dispose();
-            _client?.Close();
+            _client?.Dispose();
         }
     }
 }

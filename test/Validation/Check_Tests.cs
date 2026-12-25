@@ -159,5 +159,42 @@ namespace GPSoftware.Core.Validation {
         }
 
         #endregion
+
+        #region NotDefault (generic struct)
+
+        [Fact]
+        public void NotDefaultGeneric_Should_Return_Value_If_Not_Default() {
+            Check.NotDefault(42, "value").ShouldBe(42);
+        }
+
+        [Fact]
+        public void NotDefaultGeneric_Should_Throw_If_Default() {
+            Assert.Throws<ArgumentException>(() => Check.NotDefault(0, "value"));
+        }
+
+        #endregion
+
+        #region NotNullOrEmpty (IEnumerable)
+
+        [Fact]
+        public void NotNullOrEmptyEnumerable_Should_Return_If_Valid() {
+            IEnumerable<int> sequence = new[] { 1 }.Select(x => x);
+            var result = Check.NotNullOrEmpty(sequence, "sequence");
+            result.ShouldNotBeEmpty();
+        }
+
+        [Fact]
+        public void NotNullOrEmptyEnumerable_Should_Throw_If_Empty() {
+            IEnumerable<int> sequence = Array.Empty<int>().Select(x => x);
+            Assert.Throws<ArgumentException>(() => Check.NotNullOrEmpty(sequence, "sequence"));
+        }
+
+        [Fact]
+        public void NotNullOrEmptyEnumerable_Should_Throw_If_Null() {
+            IEnumerable<int>? sequence = null;
+            Assert.Throws<ArgumentException>(() => Check.NotNullOrEmpty(sequence!, "sequence"));
+        }
+
+        #endregion
     }
 }

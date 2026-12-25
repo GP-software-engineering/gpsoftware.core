@@ -101,15 +101,15 @@ namespace GPSoftware.Core.Helpers {
 
             // Quick pass to check if we actually need to do anything.
             int invalidCount = 0;
-            foreach (char c in input) {
+            foreach (char c in input!) {
                 if (IsInvalid(c)) invalidCount++;
             }
 
             // If the string is clean, return the original reference (Zero Allocation).
             if (invalidCount == 0) return input;
 
-            var sb = new System.Text.StringBuilder(input.Length - invalidCount);
-            foreach (char c in input) {
+            var sb = new System.Text.StringBuilder(input!.Length - invalidCount);
+            foreach (char c in input!) {
                 if (!IsInvalid(c)) sb.Append(c);
             }
             return sb.ToString();

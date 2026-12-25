@@ -70,5 +70,18 @@ namespace GPSoftware.Core.Types {
             if ((dw & TDaysOfTheWeek.Sunday) == TDaysOfTheWeek.Sunday) list.Add(DayOfWeek.Sunday);
             return list.AsReadOnly();
         }
+
+        /// <summary>
+        ///     Converts a collection of <see cref="DayOfWeek"/> values into the corresponding <see cref="TDaysOfTheWeek"/> flags.
+        /// </summary>
+        public static TDaysOfTheWeek ToDaysOfTheWeek(this IEnumerable<DayOfWeek> days) {
+            TDaysOfTheWeek result = TDaysOfTheWeek.None;
+            if (days is null) return result;
+
+            foreach (DayOfWeek day in days) {
+                result |= day.ToDayOfTheWeek();
+            }
+            return result;
+        }
     }
 }

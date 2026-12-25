@@ -1,3 +1,4 @@
+#if NET8_0_OR_GREATER
 using System.Net;
 using GPSoftware.Core.Emails;
 using SmtpServer;
@@ -102,3 +103,4 @@ namespace GPSoftware.Core.Tests.Emails {
         }
     }
 }
+#endif

@@ -276,4 +276,11 @@ public class Currency_Tests {
 
         legacy.ShouldBe(viaNew);
     }
+
+    [Theory]
+    [InlineData("KGS", "сом")]
+    [InlineData("UZS", "so'm")]
+    public void GetSymbolFromCurrency_ShouldReturnCorrectedSymbols(string currency, string expected) {
+        GPSoftware.Core.Globalization.Currency.GetSymbolFromCurrency(currency).ShouldBe(expected);
+    }
 }

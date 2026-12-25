@@ -10,7 +10,6 @@ namespace GPSoftware.Core.Helpers {
 
     public static class HtmlParserHelper {
 
-        //public static readonly Regex s_imgTagRegex = new Regex("<img[^>]+ />", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         public static readonly Regex s_imgTagRegex = new Regex("<img (.*?)(/>|>)]*?", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         public static readonly Regex s_hrefTagRegex = new Regex("<a (.*?)(/>|>)]*?", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         public static readonly Regex s_base64Regex = new Regex("data:[^/]+/(?<ext>[a-z]+);base64,(?<base64>.+)", RegexOptions.IgnoreCase);
@@ -150,17 +149,6 @@ namespace GPSoftware.Core.Helpers {
                         // Safety check: GetExtension might throw on invalid paths or return null/empty
                         var extension = Path.GetExtension(fileUrl);
                         if (string.IsNullOrEmpty(extension) || !s_allowedExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase)) continue;
-
-                        // The HTML editor creates base64 DataURIs which we'll have to convert to image files on disk
-
-                        //var base64Match = base64Regex.Match(srcNode.Value);
-                        //if (base64Match.Success) {
-                        //    byte[] bytes = Convert.FromBase64String(base64Match.Groups["base64"].Value);
-                        //    srcNode.Value = await SaveFile(bytes, fileNameNode.Value).ConfigureAwait(false);
-
-                        //    img.Attributes.Remove(fileNameNode);
-                        //    htmlContent = htmlContent.Replace(match.Value, img.OuterXml);
-                        //}
 
                         output.AddIfNotContains(trimFilePath ? Path.GetFileName(fileUrl) : fileUrl);
                     }

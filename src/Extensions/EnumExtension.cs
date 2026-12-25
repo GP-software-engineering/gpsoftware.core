@@ -26,7 +26,7 @@ namespace GPSoftware.Core.Extensions {
             UInt32 v = flags;
             v = v - ((v >> 1) & 0x55555555); // reuse input as temporary
             v = (v & 0x33333333) + ((v >> 2) & 0x33333333); // temp
-            UInt32 c = ((v + (v >> 4) & 0xF0F0F0F) * 0x1010101) >> 24; // count
+            UInt32 c = ((v + (v >> 4) & 0x0F0F0F0F) * 0x01010101) >> 24; // count
             return c;
         }
 
@@ -73,6 +73,26 @@ namespace GPSoftware.Core.Extensions {
                 if (valuez.Equals(item.ToString(), StringComparison.OrdinalIgnoreCase)) return item;
             }
             return defaultValue;
+        }
+
+        /// <summary>
+        ///     Tries to parse a string into a <typeparamref name="TEnum"/> value, ignoring case.
+        ///     Returns false (without throwing) when the value cannot be parsed or is not a defined enum value.
+        /// </summary>
+        public static bool TryParseEnum<TEnum>(this string? value, out TEnum result) where TEnum : struct, Enum {
+            return TryParseEnum(value, ignoreCase: true, out result);
+        }
+
+        /// <summary>
+        ///     Tries to parse a string into a <typeparamref name="TEnum"/> value.
+        ///     Returns false (without throwing) when the value cannot be parsed or is not a defined enum value.
+        /// </summary>
+        public static bool TryParseEnum<TEnum>(this string? value, bool ignoreCase, out TEnum result) where TEnum : struct, Enum {
+            if (string.IsNullOrWhiteSpace(value)) {
+                result = default;
+                return false;
+            }
+            return Enum.TryParse(value!.Trim(), ignoreCase, out result) && Enum.IsDefined(typeof(TEnum), result);
         }
     }
 }

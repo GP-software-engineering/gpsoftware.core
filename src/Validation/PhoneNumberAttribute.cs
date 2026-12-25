@@ -18,7 +18,10 @@ namespace GPSoftware.Core.Validation {
         }
 
         public override bool IsValid(object? value) {
-            return (value == null) || ((value as string) == string.Empty) || Regex.IsMatch((value as string)!, pattern);
+            if (value == null) return true;
+            if (value is not string stringValue) return false;
+            if (stringValue.Length == 0) return true;
+            return Regex.IsMatch(stringValue, pattern);
         }
     }
 }

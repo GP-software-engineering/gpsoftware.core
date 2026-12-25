@@ -261,6 +261,55 @@ namespace GPSoftware.Core.Linq {
         }
 
         /// <summary>
+        ///     Orders the query by the given property name (case-insensitive), building the expression tree dynamically
+        ///     so that EF Core can still translate it to SQL.
+        /// </summary>
+        /// <typeparam name="T">Entity type being queried.</typeparam>
+        /// <param name="query">Queryable to order.</param>
+        /// <param name="propertyName">Name of the property used for ordering.</param>
+        /// <returns>The ordered queryable.</returns>
+        public static IQueryable<T> OrderBy<T>(this IQueryable<T> query, string propertyName) {
+            return OrderByInternal(query, propertyName, descending: false);
+        }
+
+        /// <summary>
+        ///     Orders the query by the given property name (case-insensitive) in descending order, building the
+        ///     expression tree dynamically so that EF Core can still translate it to SQL.
+        /// </summary>
+        /// <typeparam name="T">Entity type being queried.</typeparam>
+        /// <param name="query">Queryable to order.</param>
+        /// <param name="propertyName">Name of the property used for ordering.</param>
+        /// <returns>The ordered queryable.</returns>
+        public static IQueryable<T> OrderByDescending<T>(this IQueryable<T> query, string propertyName) {
+            return OrderByInternal(query, propertyName, descending: true);
+        }
+
+        private static IQueryable<T> OrderByInternal<T>(IQueryable<T> query, string propertyName, bool descending) {
+            Check.NotNull(query, nameof(query));
+            Check.NotNullOrWhiteSpace(propertyName, nameof(propertyName));
+
+            PropertyInfo? property = typeof(T).GetProperty(
+                propertyName,
+                BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
+            if (property is null) {
+                throw new ArgumentException($"Property '{propertyName}' was not found on type '{typeof(T).Name}'.", nameof(propertyName));
+            }
+
+            ParameterExpression parameter = Expression.Parameter(typeof(T), "e");
+            LambdaExpression keySelector = Expression.Lambda(Expression.Property(parameter, property), parameter);
+            string methodName = descending ? nameof(Queryable.OrderByDescending) : nameof(Queryable.OrderBy);
+
+            MethodCallExpression call = Expression.Call(
+                typeof(Queryable),
+                methodName,
+                new[] { typeof(T), property.PropertyType },
+                query.Expression,
+                Expression.Quote(keySelector));
+
+            return query.Provider.CreateQuery<T>(call);
+        }
+
+        /// <summary>
         ///     Sum of TimeSpan
         /// </summary>
         public static TimeSpan Sum<T>(this IEnumerable<T> source, Func<T, TimeSpan> selector) {
